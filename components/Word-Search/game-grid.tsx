@@ -11,6 +11,16 @@ interface GameGridProps {
   onAllFound: () => void;
 }
 
+// Gera uma ordem aleatória dos índices de cores
+function shuffleColors(): number[] {
+  const indexes = Array.from({ length: COLORS.length }, (_, i) => i);
+  for (let i = indexes.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [indexes[i], indexes[j]] = [indexes[j], indexes[i]];
+  }
+  return indexes;
+}
+
 export function GameGrid({ grid, words, onFoundWordsChange, onAllFound }: GameGridProps) {
   const [selecting, setSelecting] = useState<CellPos[]>([]);
   const [startCell, setStartCell] = useState<CellPos | null>(null);
@@ -19,6 +29,7 @@ export function GameGrid({ grid, words, onFoundWordsChange, onAllFound }: GameGr
   const [justFoundKeys, setJustFoundKeys] = useState<Set<string>>(new Set());
   const [lastFound, setLastFound] = useState<string | null>(null);
   const [hoveredKey, setHoveredKey] = useState<string | null>(null);
+  const [colorOrder, setColorOrder] = useState<number[]>(() => shuffleColors()); // ← novo
   const isDown = useRef(false);
 
   // Reset no novo jogo
@@ -29,6 +40,7 @@ export function GameGrid({ grid, words, onFoundWordsChange, onAllFound }: GameGr
     setFlashWrong(false);
     setJustFoundKeys(new Set());
     setLastFound(null);
+    setColorOrder(shuffleColors()); // ← embaralha a cada nova rodada
     isDown.current = false;
   }, [grid]);
 
@@ -40,7 +52,6 @@ export function GameGrid({ grid, words, onFoundWordsChange, onAllFound }: GameGr
     }
   }, [foundWordObjs, words, onAllFound]);
 
-  // Mapa de células encontradas
   const foundCellMap = new Map<string, number>();
   foundWordObjs.forEach((fw) => {
     fw.cells.forEach((c) => foundCellMap.set(cellKey(c.row, c.col), fw.colorIndex));
@@ -81,7 +92,8 @@ export function GameGrid({ grid, words, onFoundWordsChange, onAllFound }: GameGr
     );
 
     if (matchedWord) {
-      const colorIndex = foundWordObjs.length % COLORS.length;
+     
+      const colorIndex = colorOrder[foundWordObjs.length % colorOrder.length];
       const newFoundObj: FoundWordInternal = {
         word: matchedWord,
         cells: [...selecting],
@@ -106,7 +118,7 @@ export function GameGrid({ grid, words, onFoundWordsChange, onAllFound }: GameGr
 
     setSelecting([]);
     setStartCell(null);
-  }, [selecting, grid, words, foundWordObjs, onFoundWordsChange]);
+  }, [selecting, grid, words, foundWordObjs, onFoundWordsChange, colorOrder]);
 
   const handleTouchMove = useCallback(
     (e: React.TouchEvent) => {
@@ -125,7 +137,7 @@ export function GameGrid({ grid, words, onFoundWordsChange, onAllFound }: GameGr
 
   return (
     <div className="flex flex-col items-center w-full">
-      {/* Toast de palavra encontrada */}
+      {/* Toast */}
       <div
         className={`fixed top-6 left-1/2 -translate-x-1/2 z-50 pointer-events-none transition-all duration-300 ${
           lastFound ? "opacity-100 translate-y-0" : "opacity-0 -translate-y-2"

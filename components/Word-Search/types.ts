@@ -6,7 +6,8 @@ export interface GameData {
   words: string[];
 }
 
-export type GameStatus = "idle" | "loading" | "playing" | "won" | "error";
+export type GameStatus = "setup" | "loading" | "playing" | "won" | "lost" | "error";
+export type GameMode = "free" | "competitive";
 
 export interface CellPos {
   row: number;
@@ -17,4 +18,13 @@ export interface FoundWordInternal {
   word: string;
   cells: CellPos[];
   colorIndex: number;
+}
+
+export interface SavedState {
+  gameId: string;
+  game: GameData;
+  foundWords: FoundWordInternal[];
+  elapsedSeconds: number;
+  mode: GameMode;
+  timeLimitSeconds: number | null;
 }

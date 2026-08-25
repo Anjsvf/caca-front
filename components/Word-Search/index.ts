@@ -6,3 +6,5 @@ export { Header } from "./header";
 export { WordList } from "./word-list";
 export { GameGrid } from "./game-grid";
 export { VictoryOverlay } from "./victory-overlay";
+export { DefeatOverlay } from "./defeat-overlay";
+export { SetupScreen } from "./setup-screen";
