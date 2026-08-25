@@ -88,6 +88,7 @@ export default function Home() {
                     words={game.words}
                     onFoundWordsChange={setFoundWordObjs}
                     onAllFound={handleAllFound}
+                    initialFoundWords={foundWordObjs}
                   />
                 </div>
 
@@ -96,7 +97,9 @@ export default function Home() {
                   <p className="text-[10px] text-white/20 font-mono text-center lg:text-left mb-3 tracking-[0.2em] uppercase">
                     Encontre estas palavras
                   </p>
-                  <WordList words={game.words} foundWordObjs={foundWordObjs} />
+                  <WordList words={game.words}
+                   words_display={game.words_display}
+                   foundWordObjs={foundWordObjs} />
                 </div>
 
               </div>

@@ -3,15 +3,17 @@ import type { FoundWordInternal } from "./types";
 
 interface WordListProps {
   words: string[];
+  words_display: string[];
   foundWordObjs: FoundWordInternal[];
+
 }
 
-export function WordList({ words, foundWordObjs }: WordListProps) {
+export function WordList({ words,words_display, foundWordObjs }: WordListProps) {
   const foundMap = new Map(foundWordObjs.map((fw) => [fw.word, fw.colorIndex]));
 
   return (
     <div className="flex flex-wrap gap-2 justify-center">
-      {words.map((w) => {
+      {words.map((w, i) => {
         const colorIdx = foundMap.get(w);
         const isFound = colorIdx !== undefined;
         const color = isFound ? COLORS[colorIdx!] : null;
@@ -29,7 +31,7 @@ export function WordList({ words, foundWordObjs }: WordListProps) {
             `}
           >
             {isFound && <span className="text-[10px]">✓</span>}
-            {w}
+            {words_display[i]} {/* ← agora funciona */}
           </span>
         );
       })}

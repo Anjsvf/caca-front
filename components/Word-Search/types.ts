@@ -4,6 +4,7 @@ export interface GameData {
   cols: number;
   grid: string[][];
   words: string[];
+   words_display: string[];
 }
 
 export type GameStatus = "setup" | "loading" | "playing" | "won" | "lost" | "error";

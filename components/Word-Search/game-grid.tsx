@@ -3,15 +3,17 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { COLORS, cellKey, getLineCells } from "./constants";
 import type { CellPos, FoundWordInternal } from "./types";
+import { useWakeLock } from "./use-wake-lock";
 
 interface GameGridProps {
   grid: string[][];
   words: string[];
   onFoundWordsChange: (objs: FoundWordInternal[]) => void;
   onAllFound: () => void;
+ initialFoundWords?:FoundWordInternal[];
 }
 
-// Gera uma ordem aleatória dos índices de cores
+
 function shuffleColors(): number[] {
   const indexes = Array.from({ length: COLORS.length }, (_, i) => i);
   for (let i = indexes.length - 1; i > 0; i--) {
@@ -21,30 +23,37 @@ function shuffleColors(): number[] {
   return indexes;
 }
 
-export function GameGrid({ grid, words, onFoundWordsChange, onAllFound }: GameGridProps) {
+export function GameGrid({ grid, words, onFoundWordsChange, onAllFound, initialFoundWords =[] }: GameGridProps) {
+ const initialRef = useRef(initialFoundWords);
   const [selecting, setSelecting] = useState<CellPos[]>([]);
   const [startCell, setStartCell] = useState<CellPos | null>(null);
-  const [foundWordObjs, setFoundWordObjs] = useState<FoundWordInternal[]>([]);
+  const [foundWordObjs, setFoundWordObjs] = useState<FoundWordInternal[]>(initialRef.current);
   const [flashWrong, setFlashWrong] = useState(false);
   const [justFoundKeys, setJustFoundKeys] = useState<Set<string>>(new Set());
   const [lastFound, setLastFound] = useState<string | null>(null);
   const [hoveredKey, setHoveredKey] = useState<string | null>(null);
-  const [colorOrder, setColorOrder] = useState<number[]>(() => shuffleColors()); // ← novo
+  const [colorOrder, setColorOrder] = useState<number[]>(() => shuffleColors()); 
+   
+  useWakeLock(true)
   const isDown = useRef(false);
 
-  // Reset no novo jogo
+  
   useEffect(() => {
     setSelecting([]);
     setStartCell(null);
-    setFoundWordObjs([]);
+    setFoundWordObjs(initialRef.current);
     setFlashWrong(false);
     setJustFoundKeys(new Set());
     setLastFound(null);
-    setColorOrder(shuffleColors()); // ← embaralha a cada nova rodada
+    setColorOrder(shuffleColors()); 
     isDown.current = false;
   }, [grid]);
 
-  // Checa vitória
+ useEffect(() => {
+  onFoundWordsChange(foundWordObjs);
+}, [foundWordObjs, onFoundWordsChange]);
+
+
   useEffect(() => {
     if (words.length > 0 && foundWordObjs.length === words.length) {
       const t = setTimeout(onAllFound, 800);
@@ -91,34 +100,26 @@ export function GameGrid({ grid, words, onFoundWordsChange, onAllFound }: GameGr
       (w) => !foundSet.has(w) && (w === forward || w === backward)
     );
 
-    if (matchedWord) {
-     
-      const colorIndex = colorOrder[foundWordObjs.length % colorOrder.length];
-      const newFoundObj: FoundWordInternal = {
-        word: matchedWord,
-        cells: [...selecting],
-        colorIndex,
-      };
+  if (matchedWord) {
+  const colorIndex = colorOrder[foundWordObjs.length % colorOrder.length];
+  const newFoundObj: FoundWordInternal = {
+    word: matchedWord,
+    cells: [...selecting],
+    colorIndex,
+  };
 
-      const newKeys = new Set(selecting.map((c) => cellKey(c.row, c.col)));
-      setJustFoundKeys(newKeys);
-      setTimeout(() => setJustFoundKeys(new Set()), 600);
+  const newKeys = new Set(selecting.map((c) => cellKey(c.row, c.col)));
+  setJustFoundKeys(newKeys);
+  setTimeout(() => setJustFoundKeys(new Set()), 600);
 
-      setFoundWordObjs((prev) => {
-        const updated = [...prev, newFoundObj];
-        onFoundWordsChange(updated);
-        return updated;
-      });
-      setLastFound(matchedWord);
-      setTimeout(() => setLastFound(null), 1800);
-    } else {
-      setFlashWrong(true);
-      setTimeout(() => setFlashWrong(false), 500);
-    }
+  setFoundWordObjs((prev) => [...prev, newFoundObj]);
+  setLastFound(matchedWord);
+  setTimeout(() => setLastFound(null), 1800);
+}
 
     setSelecting([]);
     setStartCell(null);
-  }, [selecting, grid, words, foundWordObjs, onFoundWordsChange, colorOrder]);
+  }, [selecting, grid, words, foundWordObjs, colorOrder]);
 
   const handleTouchMove = useCallback(
     (e: React.TouchEvent) => {
@@ -137,7 +138,7 @@ export function GameGrid({ grid, words, onFoundWordsChange, onAllFound }: GameGr
 
   return (
     <div className="flex flex-col items-center w-full">
-      {/* Toast */}
+     
       <div
         className={`fixed top-6 left-1/2 -translate-x-1/2 z-50 pointer-events-none transition-all duration-300 ${
           lastFound ? "opacity-100 translate-y-0" : "opacity-0 -translate-y-2"
@@ -149,7 +150,7 @@ export function GameGrid({ grid, words, onFoundWordsChange, onAllFound }: GameGr
         </div>
       </div>
 
-      {/* Grid */}
+     
       <div
         className={`grid gap-[3px] select-none touch-none transition-all duration-200 ${
           flashWrong ? "opacity-30 scale-[0.98]" : "opacity-100 scale-100"
