@@ -10,9 +10,8 @@ interface GameGridProps {
   words: string[];
   onFoundWordsChange: (objs: FoundWordInternal[]) => void;
   onAllFound: () => void;
- initialFoundWords?:FoundWordInternal[];
+  initialFoundWords?: FoundWordInternal[];
 }
-
 
 function shuffleColors(): number[] {
   const indexes = Array.from({ length: COLORS.length }, (_, i) => i);
@@ -23,8 +22,13 @@ function shuffleColors(): number[] {
   return indexes;
 }
 
-export function GameGrid({ grid, words, onFoundWordsChange, onAllFound, initialFoundWords =[] }: GameGridProps) {
- const initialRef = useRef(initialFoundWords);
+
+function removeAccents(s: string): string {
+  return s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toUpperCase();
+}
+
+export function GameGrid({ grid, words, onFoundWordsChange, onAllFound, initialFoundWords = [] }: GameGridProps) {
+  const initialRef = useRef(initialFoundWords);
   const [selecting, setSelecting] = useState<CellPos[]>([]);
   const [startCell, setStartCell] = useState<CellPos | null>(null);
   const [foundWordObjs, setFoundWordObjs] = useState<FoundWordInternal[]>(initialRef.current);
@@ -32,12 +36,11 @@ export function GameGrid({ grid, words, onFoundWordsChange, onAllFound, initialF
   const [justFoundKeys, setJustFoundKeys] = useState<Set<string>>(new Set());
   const [lastFound, setLastFound] = useState<string | null>(null);
   const [hoveredKey, setHoveredKey] = useState<string | null>(null);
-  const [colorOrder, setColorOrder] = useState<number[]>(() => shuffleColors()); 
-   
-  useWakeLock(true)
+  const [colorOrder, setColorOrder] = useState<number[]>(() => shuffleColors());
+
+  useWakeLock(true);
   const isDown = useRef(false);
 
-  
   useEffect(() => {
     setSelecting([]);
     setStartCell(null);
@@ -45,14 +48,13 @@ export function GameGrid({ grid, words, onFoundWordsChange, onAllFound, initialF
     setFlashWrong(false);
     setJustFoundKeys(new Set());
     setLastFound(null);
-    setColorOrder(shuffleColors()); 
+    setColorOrder(shuffleColors());
     isDown.current = false;
   }, [grid]);
 
- useEffect(() => {
-  onFoundWordsChange(foundWordObjs);
-}, [foundWordObjs, onFoundWordsChange]);
-
+  useEffect(() => {
+    onFoundWordsChange(foundWordObjs);
+  }, [foundWordObjs, onFoundWordsChange]);
 
   useEffect(() => {
     if (words.length > 0 && foundWordObjs.length === words.length) {
@@ -93,29 +95,36 @@ export function GameGrid({ grid, words, onFoundWordsChange, onAllFound, initialF
     }
     isDown.current = false;
 
-    const forward = selecting.map((c) => grid[c.row]?.[c.col] ?? "").join("");
+    // Remove acentos das letras selecionadas antes de comparar
+    const forward = selecting
+      .map((c) => removeAccents(grid[c.row]?.[c.col] ?? ""))
+      .join("");
     const backward = forward.split("").reverse().join("");
+
     const foundSet = new Set(foundWordObjs.map((fw) => fw.word));
     const matchedWord = words.find(
       (w) => !foundSet.has(w) && (w === forward || w === backward)
     );
 
-  if (matchedWord) {
-  const colorIndex = colorOrder[foundWordObjs.length % colorOrder.length];
-  const newFoundObj: FoundWordInternal = {
-    word: matchedWord,
-    cells: [...selecting],
-    colorIndex,
-  };
+    if (matchedWord) {
+      const colorIndex = colorOrder[foundWordObjs.length % colorOrder.length];
+      const newFoundObj: FoundWordInternal = {
+        word: matchedWord,
+        cells: [...selecting],
+        colorIndex,
+      };
 
-  const newKeys = new Set(selecting.map((c) => cellKey(c.row, c.col)));
-  setJustFoundKeys(newKeys);
-  setTimeout(() => setJustFoundKeys(new Set()), 600);
+      const newKeys = new Set(selecting.map((c) => cellKey(c.row, c.col)));
+      setJustFoundKeys(newKeys);
+      setTimeout(() => setJustFoundKeys(new Set()), 600);
 
-  setFoundWordObjs((prev) => [...prev, newFoundObj]);
-  setLastFound(matchedWord);
-  setTimeout(() => setLastFound(null), 1800);
-}
+      setFoundWordObjs((prev) => [...prev, newFoundObj]);
+      setLastFound(matchedWord);
+      setTimeout(() => setLastFound(null), 1800);
+    } else {
+      setFlashWrong(true);
+      setTimeout(() => setFlashWrong(false), 500);
+    }
 
     setSelecting([]);
     setStartCell(null);
@@ -138,7 +147,7 @@ export function GameGrid({ grid, words, onFoundWordsChange, onAllFound, initialF
 
   return (
     <div className="flex flex-col items-center w-full">
-     
+      
       <div
         className={`fixed top-6 left-1/2 -translate-x-1/2 z-50 pointer-events-none transition-all duration-300 ${
           lastFound ? "opacity-100 translate-y-0" : "opacity-0 -translate-y-2"
@@ -150,7 +159,7 @@ export function GameGrid({ grid, words, onFoundWordsChange, onAllFound, initialF
         </div>
       </div>
 
-     
+   
       <div
         className={`grid gap-[3px] select-none touch-none transition-all duration-200 ${
           flashWrong ? "opacity-30 scale-[0.98]" : "opacity-100 scale-100"

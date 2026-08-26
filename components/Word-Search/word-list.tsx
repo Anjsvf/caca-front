@@ -31,7 +31,7 @@ export function WordList({ words,words_display, foundWordObjs }: WordListProps) 
             `}
           >
             {isFound && <span className="text-[10px]">✓</span>}
-            {words_display[i]} {/* ← agora funciona */}
+            {words_display[i]}
           </span>
         );
       })}

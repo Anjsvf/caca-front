@@ -25,73 +25,114 @@ export function Header({
 }: HeaderProps) {
   const progress = totalCount > 0 ? (foundCount / totalCount) * 100 : 0;
   const isUrgent = remainingSeconds !== null && remainingSeconds <= 60;
+  const isCompetitive = mode === "competitive";
 
   return (
-    <header className="w-full max-w-2xl mx-auto px-4 pt-5 pb-4">
-      <div className="flex items-center justify-between gap-3">
+    <header className="w-full max-w-5xl mx-auto px-4 pt-4 pb-3">
+      <div className="flex items-center gap-3">
 
-        {/* Logo + modo */}
-        <div>
-          <h1 className="font-bold text-white text-lg leading-none tracking-tight">
+      
+        <div className="flex flex-col min-w-0">
+          <h1 className="font-bold text-white text-base leading-none tracking-tight">
             Caça-Palavras
           </h1>
           <button
             onClick={onGoSetup}
-            className={`text-[10px] mt-0.5 font-mono transition-colors hover:text-white/60 ${
-              mode === "competitive" ? "text-rose-400/70" : "text-white/30"
+            className={`flex items-center gap-1 mt-1 transition-colors group w-fit ${
+              isCompetitive ? "text-rose-400/60 hover:text-rose-300" : "text-white/25 hover:text-white/50"
             }`}
           >
-            {mode === "competitive" ? "⚡ competitivo" : "🕊️ free"} · trocar
+          
+            <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${
+              isCompetitive ? "bg-rose-400" : "bg-blue-400"
+            }`} />
+            <span className="text-[10px] font-mono">
+              {isCompetitive ? "competitivo" : "free"} · trocar
+            </span>
           </button>
         </div>
 
         {/* Timer */}
-        <div className={`font-mono font-bold text-lg tabular-nums transition-colors ${
-          remainingSeconds !== null
+        <div className={`
+          flex items-center gap-1.5 px-3 py-1.5 rounded-xl border font-mono font-bold text-base tabular-nums
+          transition-all duration-300
+          ${remainingSeconds !== null
             ? isUrgent
-              ? "text-rose-400 animate-pulse"
-              : "text-white/80"
-            : "text-white/40"
-        }`}>
+              ? "text-rose-400 border-rose-500/30 bg-rose-500/10 animate-pulse"
+              : "text-white/80 border-white/10 bg-white/[0.04]"
+            : "text-white/35 border-white/8 bg-white/[0.02]"
+          }
+        `}>
+         
+          <svg width="12" height="12" viewBox="0 0 16 16" fill="none" className="shrink-0 opacity-60">
+            <circle cx="8" cy="8" r="5.5" stroke="currentColor" strokeWidth="1.3" />
+            <path d="M8 5v3.5l2 1.5" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
           {remainingSeconds !== null
             ? formatTime(remainingSeconds)
             : formatTime(elapsedSeconds)
           }
         </div>
 
-        {/* Progresso */}
-        <div className="flex-1 max-w-[140px]">
-          <div className="flex justify-between text-[10px] text-white/30 mb-1 font-mono">
-            <span>palavras</span>
-            <span className="text-white/60 font-semibold">{foundCount}/{totalCount}</span>
+      
+        <div className="flex-1 max-w-[160px]">
+          <div className="flex justify-between text-[10px] text-white/25 mb-1.5 font-mono">
+            <span>encontradas</span>
+            <span className={`font-bold ${foundCount > 0 ? "text-white/60" : "text-white/25"}`}>
+              {foundCount}/{totalCount}
+            </span>
           </div>
-          <div className="h-1.5 bg-white/5 rounded-full overflow-hidden">
+          <div className="h-1 bg-white/5 rounded-full overflow-hidden">
             <div
-              className="h-full bg-blue-500 rounded-full transition-all duration-700 ease-out"
+              className={`h-full rounded-full transition-all duration-700 ease-out ${
+                isCompetitive && isUrgent ? "bg-rose-500" : "bg-blue-500"
+              }`}
               style={{ width: `${progress}%` }}
             />
           </div>
         </div>
 
-        {/* Nova rodada */}
+       
         <button
           onClick={onNext}
           disabled={loading}
-          className="flex items-center gap-1.5 px-3 py-2 bg-white/5 hover:bg-white/10 border border-white/10 hover:border-blue-500/50 text-white/70 hover:text-white text-xs font-medium rounded-xl transition-all duration-200 disabled:opacity-40 disabled:cursor-not-allowed active:scale-95"
+          className={`
+            flex items-center gap-1.5 px-3 py-2 rounded-xl border text-xs font-medium
+            transition-all duration-200 disabled:opacity-30 disabled:cursor-not-allowed active:scale-95
+            bg-white/[0.04] hover:bg-white/8 border-white/8 hover:border-white/20 text-white/50 hover:text-white
+          `}
         >
           {loading ? (
-            <svg className="w-3.5 h-3.5 animate-spin" fill="none" viewBox="0 0 24 24">
-              <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-              <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
+           
+            <svg className="w-3.5 h-3.5 animate-spin" viewBox="0 0 16 16" fill="none">
+              <circle cx="8" cy="8" r="6" stroke="currentColor" strokeWidth="1.5" strokeOpacity="0.2" />
+              <path d="M8 2a6 6 0 016 6" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
             </svg>
           ) : (
-            <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+          
+            <svg className="w-3.5 h-3.5" viewBox="0 0 16 16" fill="none">
+              <path
+                d="M13.5 8A5.5 5.5 0 112.5 5.5"
+                stroke="currentColor"
+                strokeWidth="1.3"
+                strokeLinecap="round"
+              />
+              <path
+                d="M2.5 2.5v3h3"
+                stroke="currentColor"
+                strokeWidth="1.3"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
             </svg>
           )}
-          {loading ? "..." : "Novo"}
+          {loading ? "Gerando..." : "Novo jogo"}
         </button>
+
       </div>
+
+     
+      <div className="mt-3 h-px bg-white/[0.05]" />
     </header>
   );
 }

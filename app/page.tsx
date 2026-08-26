@@ -45,7 +45,7 @@ export default function Home() {
       {status === "setup" && <SetupScreen onStart={handleStart} />}
 
       {status !== "setup" && (
-        <div className="min-h-dvh flex flex-col" style={{ background: "#0d0f14" }}>
+        <div className="min-h-dvh flex flex-col" style={{ background: "#02040a" }}>
           <Header
             foundCount={foundWordObjs.length}
             totalCount={game?.words.length ?? 0}
@@ -64,8 +64,8 @@ export default function Home() {
                 <div className="text-5xl">⚠️</div>
                 <p className="text-white/70 font-semibold text-lg">Backend offline</p>
                 <p className="text-white/30 text-sm font-mono">
-                  Rode o servidor Go em{" "}
-                  <code className="text-blue-400">localhost:8080</code>
+                  Rode o servidor  em{" "}
+                  <code className="text-blue-400">down</code>
                 </p>
                 <button
                   onClick={() => fetchGame(mode, timeLimitSeconds)}
